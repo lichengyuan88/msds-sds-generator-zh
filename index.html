@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><link rel="icon" href="data:,"><title>MSDS报告生成工具</title>
+<style>
+*{box-sizing:border-box} :root{--bg:#eef2f0;--card:#fff;--ink:#17231e;--mut:#5c6d65;--line:#d7e0da;--g:#0e5c44;--g2:#e3f0ea;--red:#b42318;--amber:#9a6700;--amberbg:#fff4d6;--redbg:#fdecea;--inp:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#101714;--card:#18211c;--ink:#e8f0eb;--mut:#a7b8ae;--line:#2b3a32;--g:#4cc49b;--g2:#1c332a;--red:#ff9a8f;--amber:#ffd27a;--amberbg:#3a2f14;--redbg:#3d1d1a;--inp:#111a15}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input:not([type=checkbox]){min-height:38px} button{cursor:pointer}
+.wrap{max-width:1160px;margin:auto;padding:20px 16px 60px}
+h1{font-size:26px;line-height:1.3;margin:4px 0 6px} h2{font-size:19px;margin:0 0 6px} h3{font-size:16px;margin:18px 0 6px}
+.sub,.mut{color:var(--mut);font-size:13.5px} .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px} .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px} .req{color:var(--red)}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--inp);color:var(--ink);font:inherit;font-size:14px}
+textarea{min-height:64px;resize:vertical} .langtag{font-size:11px;color:var(--mut);font-weight:400}
+.btn{background:var(--g);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:600;font-size:14px}
+@media(prefers-color-scheme:dark){.btn{color:#08130e}}
+.btn2{background:var(--g2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:14px;font-weight:600}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap} .seg button{border:1px solid var(--line);background:var(--inp);color:var(--ink);border-radius:9px;padding:8px 14px;font-weight:600}
+.seg button.on{background:var(--g);color:#fff;border-color:var(--g)} @media(prefers-color-scheme:dark){.seg button.on{color:#08130e}}
+details{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card);overflow:hidden}
+summary{padding:13px 16px;font-weight:700;cursor:pointer;min-height:44px;background:var(--g2)} .dbody{padding:16px}
+.field{margin-bottom:12px} .note{background:var(--amberbg);border-radius:9px;padding:10px 13px;font-size:13.5px;margin:10px 0}
+.err{color:var(--red);font-size:12.5px;font-weight:700} .ok{color:var(--g);font-size:12.5px;font-weight:700}
+.ing{border:1px solid var(--line);border-radius:11px;padding:13px;margin:10px 0}
+.inggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;min-height:36px} .chk input{width:18px;height:18px;flex:none}
+.picgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:9px}
+.pic{border:1.5px solid var(--line);border-radius:11px;padding:9px 4px;text-align:center;background:var(--inp);color:var(--ink);font-size:12px}
+.pic.on{border-color:#d92d20;box-shadow:0 0 0 2px #d92d2055}
+.chips{display:flex;flex-wrap:wrap;gap:7px;max-height:240px;overflow:auto;padding:4px}
+.chip{border:1px solid var(--line);background:var(--inp);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:12.5px;text-align:left}
+.chip.on{background:var(--g);color:#fff} @media(prefers-color-scheme:dark){.chip.on{color:#08130e}}
+.check li{margin:5px 0} .dnelred{background:var(--redbg);border:1.5px solid var(--red);border-radius:10px;padding:11px 14px;margin:10px 0;font-size:13.5px} .dnelred b{color:var(--red)} .dnelok{background:var(--g2);border-radius:10px;padding:10px 13px;margin:10px 0;font-size:13.5px} .r{color:var(--red)} .y{color:var(--amber)}
+table{border-collapse:collapse;width:100%;table-layout:fixed} th,td{border:1px solid #999;padding:6px 8px;font-size:13px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+#report{background:#fff;color:#111;padding:34px 36px;border-radius:4px;position:relative;font-size:13.5px;line-height:1.6;overflow:hidden}
+@media(max-width:640px){#report{padding:20px 14px}}
+#report h2{font-size:20px;text-align:center} #report .sec{background:#0e5c44;color:#fff;padding:6px 10px;font-weight:700;margin:18px 0 0;font-size:14px}
+#report table.kv th{width:30%;background:#eef4f1;font-weight:600} #report .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px solid #0e5c44;padding-bottom:8px;font-size:12.5px}
+.wm{position:absolute;top:120px;left:0;right:0;text-align:center;font-size:64px;font-weight:800;color:#d92d2018;transform:rotate(-18deg);pointer-events:none;letter-spacing:6px}
+footer{color:var(--mut);font-size:12.5px;margin-top:24px}
+@media print{body{background:#fff}.noprint{display:none!important}.wrap{max-width:none;padding:0}#report{padding:0}}
+</style></head><body><div class="wrap">
+<div class="noprint">
+<p class="mut" style="margin:0">上海浦巍 · 化学品合规工具</p>
+<h1>MSDS / SDS 报告生成</h1>
+<p class="sub">16 部分结构化编制，中英文可选，CAS 校验位、GHS 要素、ATEmix 与一致性自检，导出 Word / HTML / JSON。全部在浏览器本地完成、不上传；本页不保存草稿，关页面前请先导出 JSON。</p>
+<div class="note"><b>先说清边界：</b>工具不自动判定分类，也不编造 GHS 分类、UN 号、闪点、LD50 等安全关键值——这些必须来自检测、供应商 SDS 或法规判定，由编制者填写并复核。查不到的数据标「无数据」，不要留空、不要猜。</div>
+
+<section class="card"><h2>1 · 语言、法规辖区与产品类型</h2>
+<div class="grid">
+<div><label>报告语言</label><div class="seg" id="langSeg">
+<button data-v="zh" class="on">中文</button><button data-v="en">English</button><button data-v="both">中英文双语</button></div>
+<p class="mut">双语时每个字段出现中文、英文两个框，报告中英对照（中文在前）。</p></div>
+<div><label>法规辖区</label><select id="jur">
+<option value="cn">中国 GB（GB/T 16483 + GB 30000）</option><option value="eu">欧盟 REACH / CLP（附件 II，2020/878）</option>
+<option value="us">美国 OSHA HazCom（29 CFR 1910.1200）</option><option value="ghs">通用 UN GHS</option></select></div>
+<div><label>产品类型</label><select id="ptype"><option value="mixture">混合物</option><option value="substance">物质</option><option value="article">非危险品 / 成型物品</option></select></div>
+<div><label>危险性结论（由编制者判定）</label><select id="hazard"><option value="haz">已分类为危险</option><option value="not">未分类为危险</option><option value="tbd">尚未判定</option></select></div>
+<div><label>空字段导出填</label><select id="emptyMode"><option value="nodata">无数据 / No data available</option><option value="na">不适用 / Not applicable</option></select>
+<p class="mut">个别字段不同时，直接在框里写「不适用」或「无数据」。</p></div>
+<div><label>报告状态</label><select id="draft"><option value="auto">自动（自检有红项即标草稿）</option><option value="draft">草稿 DRAFT</option><option value="final">正式版</option></select></div>
+</div>
+<div id="jurInfo" class="note"></div>
+<div class="row"><button class="btn2" id="sampleBtn">填入示例（虚构，勿发布）</button>
+<button class="btn2" id="clearBtn">清空全部</button><span id="clearConfirm"></span></div>
+</section>
+
+<section class="card"><h2>2 · 粘贴客户资料自动填充</h2>
+<p class="sub">支持中英文「字段名：内容」逐行文本（如 <code>产品名称：…</code>、<code>Emergency telephone: …</code>），或本工具导出的 JSON。文本里的 CAS 号会被识别并补进成分表（已有的不重复）。旧 SDS 全文请先摘成字段行再粘贴，分类与关键值务必逐项核对。</p>
+<textarea id="pasteBox" style="min-height:110px" placeholder="产品名称：示例清洗剂&#10;供应商名称：……&#10;应急电话：……&#10;推荐用途：……"></textarea>
+<div class="row"><button class="btn" id="parseBtn">识别并填充</button>
+<label class="btn2" style="display:inline-flex;align-items:center;min-height:38px">导入 JSON<input type="file" id="jsonFile" accept=".json,application/json" hidden></label>
+<span id="parseMsg" class="mut"></span></div>
+</section>
+
+<section class="card"><h2>3 · 常用短语库</h2>
+<p class="sub">急救、消防、泄漏、储存、PPE 等中英文标准句，点选插入对应字段。<b>按产品实际危害选用</b>——不要给危险品填无害话术，插入后按分类改顺。</p>
+<div class="row"><select id="phraseSel" style="flex:1;min-width:220px"></select><button class="btn2" id="phraseBtn">插入短语</button><span id="phraseMsg" class="mut"></span></div>
+</section>
+
+<h2 style="margin-top:22px">4 · 16 部分表单</h2>
+<p class="sub">顺序固定、不增删部分；第 2 部分含 GHS 象形图与 H/P 代码库，第 3 部分含成分表与 ATEmix 计算器。带 <span class="req">*</span> 为必填。</p>
+<div id="sections"></div>
+
+<section class="card"><h2>5 · 完整性与合规自检</h2>
+<div class="row"><button class="btn" id="checkBtn">运行自检</button><span class="mut">红＝导出前应处理（未通过自动标草稿）；黄＝请人工确认。矛盾只警告，工具不自动改您的数据。</span></div>
+<div id="checkOut"><p class="mut">尚未运行。</p></div>
+<h3>辖区清单</h3><ul id="jurCheck" class="check"></ul>
+</section>
+
+<section class="card"><h2>6 · 预览与导出</h2>
+<div class="row">
+<button class="btn" id="previewBtn">生成 / 刷新预览</button>
+<button class="btn2" data-exp="doc">下载 Word (.doc)</button>
+<button class="btn2" data-exp="html">下载 HTML</button>
+<button class="btn2" data-exp="copy">复制全文</button>
+<button class="btn2" data-exp="json">导出 JSON 草稿</button>
+<span id="expMsg" class="mut"></span></div>
+<p class="mut">存 PDF：下载 HTML 后用浏览器打开，打印 → 另存为 PDF（版式已按 A4 排，页眉含产品名、SDS 编号、版本与修订日期）。</p>
+</section>
+</div>
+
+<div id="report"><p style="color:#666">填好上面内容后点「生成 / 刷新预览」，报告会出现在这里。</p></div>
+
+<div class="noprint">
+<section class="card"><h2>参考与依据</h2>
+<h3>GitHub 同类项目（只借鉴功能优点，未照抄代码与模板）</h3>
+<ul class="check">
+<li><b>Project May</b>——16 部分标准结构、GHS 象形图嵌入报告、结构化数据。</li>
+<li><b>template-sds-generator</b>——结构化 JSON、数据来源追溯、复核清单；绝不编造分类、UN 号、闪点、LD50。</li>
+<li><b>中文 msds-generator skill</b>——CAS 校验位、中英双语版式、全篇一致性自检、查不到标「暂无数据」、供应商与应急电话每份重新确认。</li>
+<li><b>sdsforge / sds-converter</b>——结构化 schema 校验、GHS/CAS 检查、JSON 与文档双向、多语言标题。</li>
+<li><b>SDSParser / tungsten-sds</b>——从已有 SDS 提取结构化字段的思路（本工具做粘贴识别 + JSON 导入）。</li>
+<li><b>go-clp</b>——确定性混合物分类思路、标签要素构建、双语呈现、明确非认证合规软件。</li>
+<li><b>SDS-Forge</b>——浏览器本地零上传、ATEmix 加和公式、OSHA 与 REACH 双口径、PDF/Word 导出。</li>
+<li><b>cas-msds-utils</b>——CAS 校验位、从 BOM/SDS 文本提取 CAS。</li></ul>
+<h3>法规依据（以现行有效版本为准）</h3>
+<ul class="check">
+<li>中国：GB/T 16483-2008《化学品安全技术说明书 内容和项目顺序》；GB/T 17519-2013 编写指南；GB 30000.1-2024 分类和标签通则（2025-08-01 实施，替代 GB 13690-2009）；GB 30000.2～.29 各危害类别；GBZ 2.1 职业接触限值。</li>
+<li>欧盟：REACH (EC) No 1907/2006 第 31 条与附件 II（经 (EU) 2020/878 修订，2023-01-01 起强制现行格式）；CLP (EC) No 1272/2008。</li>
+<li>美国：OSHA HazCom 29 CFR 1910.1200 附录 D（2024 修订对齐 GHS Rev.7）。</li>
+<li>欧盟限制物质：法规 (EU) 2025/1090 新增 REACH 附件 XVII 第 80 项（DMAC，CAS 127-19-5）与第 81 项（NEP，CAS 2687-91-4），2026-12-23 起适用——物质本身、作为其他物质组分或混合物中含量 ≥0.3% 时，SDS 与相关化学安全报告（CSR）均须载明工人长期 DNEL（DMAC 吸入 13 mg/m³、经皮 1.8 mg/kg bw/day；NEP 吸入 4.0 mg/m³、经皮 2.4 mg/kg bw/day），且制造/使用须使工人接触低于该 DNEL。DMAC 作人造纤维生产溶剂的义务自 2029-06-23 起适用（本工具仍提前带入 DNEL，不影响合规）。</li>
+<li>通用：UN GHS《全球化学品统一分类和标签制度》16 部分。</li></ul>
+</section>
+<footer>免责声明：本工具为编制辅助，不是认证合规软件，不替代检测与法规判定。分类、数据与结论由供应商/编制者负责，报告须经具备能力的人员按现行有效法规复核后方可发布。上海浦巍企业管理咨询有限公司 · info@puweizx.com</footer>
+</div>
+</div>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var lang="zh";
+var SEC=[
+["化学品及企业标识","Identification of the substance/mixture and of the company/undertaking"],
+["危险性概述","Hazards identification"],["成分/组成信息","Composition / information on ingredients"],
+["急救措施","First aid measures"],["消防措施","Firefighting measures"],["泄漏应急处理","Accidental release measures"],
+["操作处置与储存","Handling and storage"],["接触控制和个体防护","Exposure controls / personal protection"],
+["理化特性","Physical and chemical properties"],["稳定性和反应性","Stability and reactivity"],
+["毒理学信息","Toxicological information"],["生态学信息","Ecological information"],
+["废弃处置","Disposal considerations"],["运输信息","Transport information"],
+["法规信息","Regulatory information"],["其他信息","Other information"]];
+/* field: [id,zh,en,flags] s=shared r=required t=textarea */
+var F={
+1:[["productName","产品名称","Product name","r"],["productCode","产品代码/型号","Product code","s"],["sdsNo","SDS 编号","SDS number","sr"],
+["version","版本","Version","sr"],["issueDate","编制/首版日期","Date of issue","s"],["revisionDate","修订日期","Revision date","sr"],
+["prevVersion","替代的上一版本","Supersedes version","s"],["casProduct","CAS 号（物质）","CAS number (substance)","s"],
+["ecProduct","EC 号","EC number","s"],["ufi","UFI（欧盟，如适用）","UFI (EU, if applicable)","s"],
+["aliases","别名/同义词","Synonyms",""],["use","推荐用途","Recommended use","rt"],["useAgainst","限制用途","Uses advised against","t"],
+["supplierName","供应商名称","Supplier name","r"],["supplierAddress","供应商地址","Supplier address","rt"],
+["supplierTel","供应商电话","Supplier telephone","s"],["supplierEmail","供应商邮箱","Supplier e-mail","s"],
+["emergencyTel","应急电话（24 小时）","Emergency telephone (24 h)","sr"],["emergencyNote","应急电话说明（服务语言/时段）","Emergency number notes","t"]],
+2:[["classification","GHS 分类（危害类别 + 类别）","GHS classification","rt"],["labelIngredients","标签应标明的危害成分","Hazardous ingredients for labelling","t"],
+["supplemental","补充危害信息（如 EUH）","Supplemental hazard information","t"],["otherHazards","其他危害（PBT/vPvB、内分泌干扰等）","Other hazards (PBT/vPvB, endocrine disruption)","t"]],
+3:[["compositionNote","物质/混合物说明（含纳米形态，如适用）","Substance/mixture description (incl. nanoforms)","t"],
+["tradeSecret","保密成分说明","Trade secret / confidential ingredients","t"]],
+4:[["faInhale","吸入","Inhalation","t"],["faSkin","皮肤接触","Skin contact","t"],["faEyes","眼睛接触","Eye contact","t"],
+["faIngest","食入","Ingestion","t"],["faSymptoms","主要症状与健康影响","Most important symptoms and effects","t"],
+["faMedical","对医生的提示/特殊处理","Notes to physician / special treatment","t"]],
+5:[["extMedia","灭火介质","Extinguishing media","t"],["extUnsuitable","不适用的灭火介质","Unsuitable extinguishing media","t"],
+["fireHazards","特别危险性（燃烧产物等）","Special hazards from the substance or mixture","t"],["firefighter","灭火注意事项及防护","Advice for firefighters","t"]],
+6:[["spillPersonal","作业人员防护与应急程序","Personal precautions and emergency procedures","t"],
+["spillEnv","环境保护措施","Environmental precautions","t"],["spillCleanup","泄漏物清除方法","Methods for containment and cleaning up","t"]],
+7:[["handling","操作注意事项","Precautions for safe handling","t"],["storage","储存条件（含禁配物）","Conditions for safe storage, including incompatibilities","t"],
+["specificUse","特定用途","Specific end use(s)","t"]],
+8:[["oel","职业接触限值（注明来源，如 GBZ 2.1 / OEL / PEL）","Occupational exposure limits (state source)","t"],
+["workerDnel","工人 DNEL（REACH 附件 XVII 第 80/81 项，如适用）","Worker DNELs (REACH Annex XVII entries 80/81, if applicable)","t"],
+["engineering","工程控制","Engineering controls","t"],["ppeResp","呼吸系统防护","Respiratory protection","t"],
+["ppeHand","手防护","Hand protection","t"],["ppeEye","眼睛/面部防护","Eye / face protection","t"],
+["ppeSkin","皮肤和身体防护","Skin and body protection","t"],["envExposure","环境接触控制","Environmental exposure controls","t"]],
+9:[["appearance","外观（物理状态、颜色）","Appearance (physical state, colour)",""],["odour","气味","Odour",""],
+["ph","pH 值（注明浓度/温度）","pH (state concentration/temperature)","s"],["melting","熔点/凝固点","Melting / freezing point","s"],
+["boiling","沸点/初沸点和沸程","Boiling point / range","s"],["flash","闪点（注明方法）","Flash point (state method)","s"],
+["evaporation","蒸发速率","Evaporation rate","s"],["flammability","易燃性（固体/气体）","Flammability (solid, gas)",""],
+["explLimits","爆炸上限/下限","Upper / lower explosive limits","s"],["vapourPressure","蒸气压","Vapour pressure","s"],
+["vapourDensity","蒸气密度","Vapour density","s"],["density","相对密度/密度","Relative density / density","s"],
+["solubility","溶解性","Solubility",""],["logKow","正辛醇/水分配系数 log Kow","Partition coefficient log Kow","s"],
+["autoignition","自燃温度","Auto-ignition temperature","s"],["decomposition","分解温度","Decomposition temperature","s"],
+["viscosity","黏度","Viscosity","s"],["particle","颗粒特性（固体，如适用）","Particle characteristics (solids)",""],
+["otherPhysical","其他理化信息","Other physical and chemical information","t"]],
+10:[["reactivity","反应性","Reactivity","t"],["stability","化学稳定性","Chemical stability","t"],
+["hazReactions","危险反应的可能性","Possibility of hazardous reactions","t"],["conditionsAvoid","应避免的条件","Conditions to avoid","t"],
+["incompatible","不相容的物质","Incompatible materials","t"],["decompProducts","危险的分解产物","Hazardous decomposition products","t"]],
+11:[["acuteTox","急性毒性（注明 ATE/LD50/LC50 与来源）","Acute toxicity (state ATE/LD50/LC50 and source)","t"],
+["skinCorr","皮肤腐蚀/刺激","Skin corrosion / irritation","t"],["eyeDamage","严重眼损伤/眼刺激","Serious eye damage / irritation","t"],
+["sensitisation","呼吸或皮肤致敏","Respiratory or skin sensitisation","t"],["mutagenicity","生殖细胞致突变性","Germ cell mutagenicity","t"],
+["carcinogenicity","致癌性","Carcinogenicity","t"],["reproductive","生殖毒性","Reproductive toxicity","t"],
+["stotSingle","特异性靶器官毒性—一次接触","STOT — single exposure","t"],["stotRepeated","特异性靶器官毒性—反复接触","STOT — repeated exposure","t"],
+["aspiration","吸入危害","Aspiration hazard","t"],["endocrine","内分泌干扰特性","Endocrine disrupting properties","t"],
+["otherTox","其他毒理信息","Other toxicological information","t"]],
+12:[["aquatic","生态毒性","Ecotoxicity","t"],["persistence","持久性和降解性","Persistence and degradability","t"],
+["bioaccumulation","生物蓄积性","Bioaccumulative potential","t"],["mobility","土壤中的迁移性","Mobility in soil","t"],
+["pbt","PBT 和 vPvB 评估结果","Results of PBT and vPvB assessment","t"],["otherEco","其他生态信息","Other adverse effects","t"]],
+13:[["waste","废弃处置方法","Waste treatment methods","t"],["packagingWaste","受污染的包装","Contaminated packaging","t"]],
+14:[["unNumber","联合国危险货物编号（UN 号）","UN number","s"],["shippingName","联合国运输名称","UN proper shipping name",""],
+["transportClass","运输危险类别","Transport hazard class(es)","s"],["packingGroup","包装类别","Packing group","s"],
+["marinePollutant","海洋污染物（是/否）","Marine pollutant (yes/no)",""],["transportPrecautions","运输注意事项","Special precautions for user","t"],
+["bulk","散装运输（IMO 文书，如适用）","Bulk transport (IMO instruments)","t"]],
+15:[["regulations","适用的安全、健康与环境法规","Safety, health and environmental regulations","t"],
+["inventory","化学品名录/目录列入情况（由编制者确认）","Chemical inventory / catalogue status (confirmed by author)","t"],
+["csa","化学品安全评估（如适用）","Chemical safety assessment","t"]],
+16:[["revisionInfo","修订说明（本次变更）","Revision information (changes made)","t"],["abbreviations","缩略语","Abbreviations","t"],
+["references","参考文献/数据来源","References / data sources","t"],["training","培训建议","Training advice","t"],
+["disclaimer","免责声明","Disclaimer","t"]]};
+var JUR={
+cn:{info:"中国口径：16 部分顺序不变、无空白部分（缺数据说明原因）；简体中文；第 1 部分须境内 24 小时应急电话；每页产品名/日期/SDS 编号；第 8 部分写 GBZ 2.1 限值；第 15 部分写中国法规与目录状态（危险化学品目录、IECSC 等，由编制者确认，工具不自动编造列入状态）。",
+basisZh:"本说明书按 GB/T 16483-2008、GB/T 17519-2013 编制，分类与标签按 GB 30000.1-2024 及 GB 30000.2～.29 相应危害类别标准（以现行有效版本为准）。",
+basisEn:"Prepared in accordance with GB/T 16483-2008 and GB/T 17519-2013; classification and labelling per GB 30000.1-2024 and the relevant parts of GB 30000.2–.29 (current editions apply).",
+tplZh:"GB/T 16483-2008《化学品安全技术说明书 内容和项目顺序》；GB/T 17519-2013 编写指南；GB 30000.1-2024 及 GB 30000 系列分类和标签规范；GBZ 2.1 职业接触限值；《危险化学品目录》与 IECSC 列入情况见下栏（编制者确认）。",
+tplEn:"GB/T 16483-2008; GB/T 17519-2013; GB 30000.1-2024 and the GB 30000 series; GBZ 2.1 occupational exposure limits; Catalogue of Hazardous Chemicals and IECSC status as stated below (confirmed by the author).",
+check:["简体中文全篇，16 部分标题与顺序未改","境内 24 小时应急电话可拨通、有人应答","无空白部分：缺数据已写「无数据/不适用」及原因","第 8 部分限值引 GBZ 2.1，不只引 ACGIH/欧盟值","第 15 部分目录/IECSC 状态已逐项核实，不凭印象","标签与 SDS 分类、信号词、象形图一致"]},
+eu:{info:"欧盟口径：REACH 附件 II（2020/878）现行格式——1.1 UFI（如适用）、纳米形态、内分泌干扰、PBT/vPvB、首版/修订日期与替代版本、第 16 部分标明变更、页码；须用销售国官方语言提供（本工具中/英文版不能替代成员国语言版）。",
+basisZh:"本说明书按 REACH (EC) No 1907/2006 第 31 条与附件 II（经 (EU) 2020/878 修订）编制，分类与标签按 CLP (EC) No 1272/2008（以现行有效版本为准）。",
+basisEn:"Prepared in accordance with Article 31 and Annex II of REACH (EC) No 1907/2006, as amended by (EU) 2020/878; classification and labelling per CLP (EC) No 1272/2008 (current editions apply).",
+tplZh:"REACH (EC) 1907/2006（含附件 XIV/XVII、SVHC 候选清单核查结果由编制者填写）；CLP (EC) 1272/2008；成员国职业接触限值与国家规定见第 8/15 部分。",
+tplEn:"REACH (EC) No 1907/2006 (Annex XIV/XVII and Candidate List check to be stated by the author); CLP (EC) No 1272/2008; national OELs and provisions in Sections 8 and 15.",
+check:["UFI 已生成并与毒物中心通报一致（如适用）","纳米形态、内分泌干扰、PBT/vPvB 已逐项表态","首版日期、修订日期、替代版本齐全，第 16 部分标明变更","SVHC ≥0.1% 已在第 3/15 部分披露","销售国官方语言版本另行准备","欧盟境内供应商/唯一代表信息无误","DMAC（CAS 127-19-5）/ NEP（CAS 2687-91-4）含量 ≥0.3% 时，第 8 部分已载明工人 DNEL，化学安全报告（CSR）亦载明相同 DNEL"]},
+us:{info:"美国口径：OSHA HazCom 附录 D，英文版；美国境内地址与电话；第 9 部分含颗粒特性；第 12–15 部分 OSHA 不执法但保留标题并尽量填写。",
+basisZh:"本说明书按 OSHA HazCom 29 CFR 1910.1200 附录 D（2024 修订，对齐 GHS Rev.7）编制（以现行有效版本为准）。",
+basisEn:"Prepared in accordance with Appendix D to OSHA HazCom, 29 CFR 1910.1200 (2024 revision, aligned with GHS Rev. 7); current edition applies.",
+tplZh:"OSHA 29 CFR 1910.1200；TSCA 名录、CERCLA/SARA、加州 Proposition 65 等状态由编制者核实后填写。",
+tplEn:"OSHA 29 CFR 1910.1200; TSCA Inventory, CERCLA/SARA and California Proposition 65 status to be verified and stated by the author.",
+check:["英文版为交付版，术语用 HazCom 表述","美国境内制造商/进口商地址与电话","第 9 部分颗粒特性已表态（固体）","第 12–15 部分保留标题","HNOC（未另分类危害）已考虑","PEL 引 OSHA，TLV 注明为 ACGIH"]},
+ghs:{info:"通用 GHS 口径：UN GHS 16 部分。交付某国市场前，须再按该国法规（语言、应急电话、名录、限值）本地化。",
+basisZh:"本说明书按 UN GHS《全球化学品统一分类和标签制度》16 部分编制（以现行有效版本及目的国要求为准）。",
+basisEn:"Prepared in accordance with the 16 sections of the UN GHS (current edition and destination-country requirements apply).",
+tplZh:"目的国法规与名录状态由编制者核实后填写。",
+tplEn:"Destination-country regulations and inventory status to be verified and stated by the author.",
+check:["目的国语言、应急电话、名录要求已核","分类用的 GHS 修订版已注明","建筑块取舍与目的国一致"]}};
+var H=[["H224","极端易燃液体和蒸气。","Extremely flammable liquid and vapour."],["H225","高度易燃液体和蒸气。","Highly flammable liquid and vapour."],
+["H226","易燃液体和蒸气。","Flammable liquid and vapour."],["H228","易燃固体。","Flammable solid."],["H240","加热可能爆炸。","Heating may cause an explosion."],
+["H270","可能导致或加剧燃烧；氧化剂。","May cause or intensify fire; oxidiser."],["H280","内装高压气体；遇热可能爆炸。","Contains gas under pressure; may explode if heated."],
+["H290","可能腐蚀金属。","May be corrosive to metals."],["H300","吞咽致命。","Fatal if swallowed."],["H301","吞咽会中毒。","Toxic if swallowed."],
+["H302","吞咽有害。","Harmful if swallowed."],["H304","吞咽及进入呼吸道可能致命。","May be fatal if swallowed and enters airways."],
+["H310","皮肤接触致命。","Fatal in contact with skin."],["H311","皮肤接触会中毒。","Toxic in contact with skin."],["H312","皮肤接触有害。","Harmful in contact with skin."],
+["H314","造成严重皮肤灼伤和眼损伤。","Causes severe skin burns and eye damage."],["H315","造成皮肤刺激。","Causes skin irritation."],
+["H317","可能造成皮肤过敏反应。","May cause an allergic skin reaction."],["H318","造成严重眼损伤。","Causes serious eye damage."],
+["H319","造成严重眼刺激。","Causes serious eye irritation."],["H330","吸入致命。","Fatal if inhaled."],["H331","吸入会中毒。","Toxic if inhaled."],
+["H332","吸入有害。","Harmful if inhaled."],["H334","吸入可能导致过敏或哮喘病症状或呼吸困难。","May cause allergy or asthma symptoms or breathing difficulties if inhaled."],
+["H335","可能造成呼吸道刺激。","May cause respiratory irritation."],["H336","可能造成昏昏欲睡或眩晕。","May cause drowsiness or dizziness."],
+["H340","可能导致遗传性缺陷。","May cause genetic defects."],["H350","可能致癌。","May cause cancer."],["H360","可能对生育能力或胎儿造成伤害。","May damage fertility or the unborn child."],
+["H361","怀疑对生育能力或胎儿造成伤害。","Suspected of damaging fertility or the unborn child."],["H370","对器官造成损害。","Causes damage to organs."],
+["H372","长期或反复接触对器官造成损害。","Causes damage to organs through prolonged or repeated exposure."],
+["H373","长期或反复接触可能对器官造成损害。","May cause damage to organs through prolonged or repeated exposure."],
+["H400","对水生生物毒性极大。","Very toxic to aquatic life."],["H410","对水生生物毒性极大并具有长期持续影响。","Very toxic to aquatic life with long lasting effects."],
+["H411","对水生生物有毒并具有长期持续影响。","Toxic to aquatic life with long lasting effects."],["H412","对水生生物有害并具有长期持续影响。","Harmful to aquatic life with long lasting effects."],
+["H413","可能对水生生物造成长期持续有害影响。","May cause long lasting harmful effects to aquatic life."]];
+var P=[["P101","如需求医：随手携带产品容器或标签。","If medical advice is needed, have product container or label at hand."],
+["P102","切勿让儿童触及。","Keep out of reach of children."],["P201","使用前取得专用说明。","Obtain special instructions before use."],
+["P210","远离热源、热表面、火花、明火和其他点火源。禁止吸烟。","Keep away from heat, hot surfaces, sparks, open flames and other ignition sources. No smoking."],
+["P233","保持容器密闭。","Keep container tightly closed."],["P240","容器和装载设备接地/等电位联结。","Ground and bond container and receiving equipment."],
+["P241","使用防爆的电气/通风/照明设备。","Use explosion-proof electrical/ventilating/lighting equipment."],
+["P260","不要吸入粉尘/烟/气体/烟雾/蒸气/喷雾。","Do not breathe dust/fume/gas/mist/vapours/spray."],
+["P261","避免吸入粉尘/烟/气体/烟雾/蒸气/喷雾。","Avoid breathing dust/fume/gas/mist/vapours/spray."],
+["P264","作业后彻底清洗。","Wash thoroughly after handling."],["P270","使用本产品时不要进食、饮水或吸烟。","Do not eat, drink or smoke when using this product."],
+["P271","只能在室外或通风良好处使用。","Use only outdoors or in a well-ventilated area."],["P273","避免释放到环境中。","Avoid release to the environment."],
+["P280","戴防护手套/穿防护服/戴防护眼罩/戴防护面具。","Wear protective gloves/protective clothing/eye protection/face protection."],
+["P284","佩戴呼吸防护装置。","Wear respiratory protection."],["P301+P310","如误吞咽：立即呼叫中毒控制中心或医生。","IF SWALLOWED: Immediately call a POISON CENTER or doctor."],
+["P301+P330+P331","如误吞咽：漱口。不要诱导呕吐。","IF SWALLOWED: Rinse mouth. Do NOT induce vomiting."],
+["P302+P352","如皮肤沾染：用大量水清洗。","IF ON SKIN: Wash with plenty of water."],
+["P303+P361+P353","如皮肤（或头发）沾染：立即脱掉所有沾染的衣服。用水清洗皮肤/淋浴。","IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water/shower."],
+["P304+P340","如误吸入：将人转移到空气新鲜处，保持呼吸舒适的体位。","IF INHALED: Remove person to fresh air and keep comfortable for breathing."],
+["P305+P351+P338","如进入眼睛：用水小心清洗几分钟。如戴隐形眼镜并可方便地取出，取出隐形眼镜。继续清洗。","IF IN EYES: Rinse cautiously with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing."],
+["P308+P313","如接触到或有疑虑：求医/就诊。","IF exposed or concerned: Get medical advice/attention."],
+["P312","如感觉不适，呼叫中毒控制中心或医生。","Call a POISON CENTER or doctor if you feel unwell."],
+["P370+P378","火灾时：使用适宜的灭火介质灭火（在第 5 部分注明）。","In case of fire: Use suitable extinguishing media (see Section 5)."],
+["P391","收集溢出物。","Collect spillage."],["P403+P233","存放在通风良好处。保持容器密闭。","Store in a well-ventilated place. Keep container tightly closed."],
+["P405","存放处须加锁。","Store locked up."],["P501","按地方/区域/国家/国际规章处置内装物/容器。","Dispose of contents/container in accordance with local/regional/national/international regulations."]];
+var CLASSES=[["易燃液体","Flammable liquids"],["易燃固体","Flammable solids"],["氧化性液体","Oxidising liquids"],["氧化性固体","Oxidising solids"],
+["高压气体","Gases under pressure"],["金属腐蚀物","Corrosive to metals"],["急性毒性—经口","Acute toxicity, oral"],["急性毒性—经皮","Acute toxicity, dermal"],
+["急性毒性—吸入","Acute toxicity, inhalation"],["皮肤腐蚀/刺激","Skin corrosion/irritation"],["严重眼损伤/眼刺激","Serious eye damage/eye irritation"],
+["呼吸致敏","Respiratory sensitisation"],["皮肤致敏","Skin sensitisation"],["生殖细胞致突变性","Germ cell mutagenicity"],["致癌性","Carcinogenicity"],
+["生殖毒性","Reproductive toxicity"],["特异性靶器官毒性—一次接触","STOT, single exposure"],["特异性靶器官毒性—反复接触","STOT, repeated exposure"],
+["吸入危害","Aspiration hazard"],["危害水生环境—急性","Hazardous to the aquatic environment, acute"],["危害水生环境—长期","Hazardous to the aquatic environment, chronic"]];
+var PHRASES=[
+["faInhale","急救·吸入","移至空气新鲜处，保持呼吸舒适的体位。如感觉不适，就医并出示本说明书。","Move to fresh air and keep at rest in a position comfortable for breathing. If you feel unwell, seek medical attention and show this safety data sheet."],
+["faSkin","急救·皮肤","立即脱去沾染的衣物，用大量水和肥皂清洗皮肤。如刺激持续，就医。","Remove contaminated clothing immediately and wash skin with plenty of water and soap. If irritation persists, seek medical attention."],
+["faEyes","急救·眼睛","提起眼睑，用流动清水或生理盐水冲洗至少 15 分钟。如戴隐形眼镜且可方便取出，取出后继续冲洗。就医。","Rinse cautiously with water for at least 15 minutes, holding the eyelids open. Remove contact lenses if present and easy to do. Continue rinsing and seek medical attention."],
+["faIngest","急救·食入","漱口，不要诱导呕吐（除非医务人员指示）。立即就医或呼叫中毒控制中心。","Rinse mouth. Do NOT induce vomiting unless directed by medical personnel. Call a poison centre or doctor immediately."],
+["extMedia","消防·灭火介质（按产品选）","抗溶性泡沫、干粉、二氧化碳、雾状水。","Alcohol-resistant foam, dry chemical, carbon dioxide, water spray."],
+["firefighter","消防·防护","消防人员须佩戴自给式呼吸器和全身防护服，在上风向灭火；用水雾冷却未开封容器。","Firefighters should wear self-contained breathing apparatus and full protective clothing, fight fire from upwind, and cool unopened containers with water spray."],
+["spillEnv","泄漏·环境","防止进入下水道、地表水和地下水。大量泄漏时通知当地主管部门。","Prevent entry into drains, surface water and groundwater. Inform the local authorities in the event of a large spill."],
+["spillCleanup","泄漏·清除","用惰性吸附材料（砂、蛭石）吸收，装入密闭容器，按第 13 部分处置；污染区域通风。","Absorb with inert material (sand, vermiculite), collect in closed containers and dispose of per Section 13. Ventilate the area."],
+["handling","操作·通用","在通风良好处操作，避免吸入蒸气/粉尘，避免接触皮肤和眼睛；作业后洗手。","Handle in a well-ventilated area. Avoid breathing vapours/dust and contact with skin and eyes. Wash hands after handling."],
+["storage","储存·通用","保持容器密闭，存于阴凉、干燥、通风处，远离热源和禁配物（见第 10 部分）。","Keep container tightly closed in a cool, dry, well-ventilated place, away from heat and incompatible materials (see Section 10)."],
+["engineering","工程控制","局部排风或全面通风，使空气中浓度低于职业接触限值；作业点附近设洗眼器和安全淋浴。","Local exhaust or general ventilation to keep airborne concentrations below occupational exposure limits. Provide eyewash and safety shower near the workplace."],
+["ppeEye","PPE·眼面","戴带侧护的化学安全眼镜；有飞溅风险时加面罩。","Chemical safety glasses with side shields; face shield where splashing is possible."],
+["waste","废弃·通用","按地方/国家法规交有资质单位处置，不得排入下水道。废弃物类别由产生者按实际判定。","Dispose of via a licensed contractor in accordance with local/national regulations. Do not discharge into drains. Waste classification to be determined by the producer."]];
+var PICS=[["GHS01","爆炸"],["GHS02","易燃"],["GHS03","氧化"],["GHS04","高压气体"],["GHS05","腐蚀"],["GHS06","急性毒性"],["GHS07","感叹号"],["GHS08","健康危害"],["GHS09","环境"]];
+var SYM={
+GHS01:'<circle cx="50" cy="58" r="11" fill="#111"/><g stroke="#111" stroke-width="4" stroke-linecap="round"><path d="M50 22v14M26 34l10 10M74 34L64 44M20 58h15M65 58h15M32 80l8-10M68 80l-8-10"/></g>',
+GHS02:'<path d="M50 16c4 14-12 18-8 32 2 7 9 9 12 4 2-4 0-8 3-13 9 7 12 16 9 25-3 11-13 17-22 15C32 76 26 63 31 50c4-11 16-18 19-34z" fill="#111"/><path d="M30 86h40" stroke="#111" stroke-width="5" stroke-linecap="round"/>',
+GHS03:'<circle cx="50" cy="70" r="13" fill="none" stroke="#111" stroke-width="5"/><path d="M50 10c3 10-9 13-6 23 2 5 7 6 9 3 2-3 0-6 2-10 7 5 9 12 7 18-2 8-9 12-16 11-9-2-13-11-9-20 3-8 11-13 13-25z" fill="#111"/>',
+GHS04:'<rect x="40" y="26" width="20" height="58" rx="10" fill="#111"/><rect x="46" y="14" width="8" height="12" fill="#111"/><path d="M36 88h28" stroke="#111" stroke-width="5" stroke-linecap="round"/>',
+GHS05:'<path d="M22 18l26 12-4 8-26-12z" fill="#111"/><circle cx="46" cy="50" r="3.5" fill="#111"/><circle cx="54" cy="62" r="3.5" fill="#111"/><path d="M24 82h30l-4-8H36l-3 4h-6z" fill="#111"/><path d="M72 46c8 2 12 9 11 18l-2 18h-8l1-20c0-6-2-9-6-11z" fill="#111"/>',
+GHS06:'<circle cx="50" cy="42" r="20" fill="#111"/><circle cx="42" cy="42" r="5" fill="#fff"/><circle cx="58" cy="42" r="5" fill="#fff"/><rect x="41" y="58" width="18" height="10" fill="#111"/><g stroke="#111" stroke-width="6" stroke-linecap="round"><path d="M26 88l48-14M26 74l48 14"/></g>',
+GHS07:'<text x="50" y="82" font-size="72" font-weight="800" text-anchor="middle" font-family="Arial" fill="#111">!</text>',
+GHS08:'<circle cx="38" cy="24" r="9" fill="#111"/><path d="M28 38c10-4 18 2 20 12l4 34h-9l-5-28-4 28h-9l3-34z" fill="#111"/><path d="M66 34l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z" fill="#111"/>',
+GHS09:'<path d="M34 14l14 22h-8l10 16H18l10-16h-8z" fill="#111"/><rect x="30" y="52" width="7" height="14" fill="#111"/><path d="M52 78c10-8 24-8 32 0-8 8-22 8-32 0z" fill="#111"/><path d="M84 78l8-7v14z" fill="#111"/><path d="M14 88h72" stroke="#111" stroke-width="4" stroke-linecap="round"/>'};
+function picSVG(code,size){return '<svg width="'+(size||64)+'" height="'+(size||64)+'" viewBox="0 0 100 100" role="img" aria-label="'+code+'"><rect x="16" y="16" width="68" height="68" transform="rotate(45 50 50)" fill="#fff" stroke="#d92d20" stroke-width="5"/><g transform="translate(14 14) scale(.72)">'+SYM[code]+'</g></svg>'}
+var sel={pic:{},H:{},P:{}};
+/* build form */
+function fieldHTML(f){
+ var s=f[3].indexOf("s")>=0,r=f[3].indexOf("r")>=0,t=f[3].indexOf("t")>=0;
+ function inp(k){var a='data-f="'+f[0]+'" data-k="'+k+'"';
+  return t?'<textarea '+a+'></textarea>':'<input '+a+'>'}
+ var h='<div class="field" data-field="'+f[0]+'"><label>'+esc(f[1])+(r?' <span class="req">*</span>':'')+' <span class="langtag">'+esc(f[2])+'</span></label>';
+ if(s)h+=inp("s"); else h+='<div class="lz"><span class="langtag">中文</span>'+inp("zh")+'</div><div class="le"><span class="langtag">English</span>'+inp("en")+'</div>';
+ return h+'</div>'}
+var special2='<h3>标签要素</h3><div class="grid2"><div><label>信号词</label><select id="signal"><option value="danger">危险 Danger</option><option value="warning">警告 Warning</option><option value="none">无 None</option></select></div>'
++'<div><label>快速添加分类（类别与 H 代码由您填）</label><div class="row" style="margin:0"><select id="clsSel" style="flex:2;min-width:140px">'
++CLASSES.map(function(c,i){return '<option value="'+i+'">'+c[0]+'</option>'}).join("")+'</select><input id="clsCat" placeholder="类别 2" style="flex:1;min-width:70px"><input id="clsH" placeholder="H225" style="flex:1;min-width:70px"><button class="btn2" id="clsAdd">添加</button></div></div></div>'
++'<h3>GHS 象形图（点选）</h3><div class="picgrid" id="picGrid">'
++PICS.map(function(p){return '<button type="button" class="pic" data-pic="'+p[0]+'">'+picSVG(p[0],58)+'<br><b>'+p[0]+'</b><br>'+p[1]+'</button>'}).join("")+'</div>'
++'<h3>危险说明 H 代码库</h3><input id="hSearch" placeholder="搜 H225 / 易燃 / flammable…"><div class="chips" id="hChips"></div>'
++'<div class="field"><label>手填 H 说明（每行一条，中英文按报告语言写）</label><textarea id="customH"></textarea></div>'
++'<h3>防范说明 P 代码库</h3><input id="pSearch" placeholder="搜 P280 / 手套 / gloves…"><div class="chips" id="pChips"></div>'
++'<div class="field"><label>手填 P 说明（每行一条）</label><textarea id="customP"></textarea></div>';
+var special3='<h3>成分表</h3><p class="mut">CAS 实时校验位校验；含量可写 30 或 20-30（%）。ATE 只填有可靠来源的值，没有就勾「未知毒性」。</p><div id="ings"></div>'
++'<div class="row"><button class="btn2" id="addIng">+ 添加成分</button><span id="totalMsg" class="mut"></span></div><div id="dnelAlert"></div>'
++'<p class="mut">REACH 附件 XVII 第 80/81 项自动校验（法规 (EU) 2025/1090，2026-12-23 起适用）：DMAC（CAS 127-19-5）或 NEP（CAS 2687-91-4）含量 ≥0.3% 时自动把工人 DNEL 带入第 8 部分并在自检区标红提示，DNEL 漏写/不全时拦住报告导出；低于 0.3% 不触发。含量区间按上限判定，无法证明低于 0.3% 的写法（如 &lt;1）按触发处理。SDS 与化学安全报告（CSR）都要载明相同 DNEL。</p>'
++'<h3>ATEmix 计算器（混合物急性毒性估计值）</h3><p class="mut">100/ATEmix = Σ(Ci/ATEi)；未知毒性成分合计 &gt;10% 时按 (100−ΣC<sub>unknown</sub>)/ATEmix = Σ(Ci/ATEi) 修正。含量区间取上限（保守）。吸入按粉尘/烟雾 mg/L 阈值给建议，气体/蒸气请自行换算判定。</p>'
++'<div class="row"><button class="btn2" id="ateBtn">计算 ATEmix</button><label class="chk"><input type="checkbox" id="ateConfirm">我已人工确认建议值</label><button class="btn2" id="ateInsert">带入第 11 部分</button></div><div id="ateOut"></div>';
+$("#sections").innerHTML=SEC.map(function(s,i){
+ var n=i+1,extra=n===1?'<label class="chk"><input type="checkbox" id="supplierConfirmed"><b>本份供应商与应急电话已重新确认</b>（不沿用上一份）</label>':n===2?special2:n===3?special3:n===15?'<div class="row"><button class="btn2" id="jurTpl">插入本辖区法规模板（再按实际改）</button></div>':"";
+ return '<details'+(n<=3?" open":"")+'><summary>第 '+n+' 部分 · '+s[0]+' <span class="langtag">'+s[1]+'</span></summary><div class="dbody">'
+ +(n===2||n===3?extra:"")+F[n].map(fieldHTML).join("")+(n!==2&&n!==3?extra:"")+'</div></details>'}).join("");
+$("#phraseSel").innerHTML=PHRASES.map(function(p,i){return '<option value="'+i+'">'+esc(p[1])+'</option>'}).join("");
+function chips(el,lib,key,q){
+ el.innerHTML=lib.filter(function(x){return !q||(x[0]+" "+x[1]+" "+x[2]).toLowerCase().indexOf(q.toLowerCase())>=0})
+ .map(function(x){return '<button type="button" class="chip'+(sel[key][x[0]]?" on":"")+'" data-c="'+x[0]+'" title="'+esc(x[2])+'"><b>'+x[0]+'</b> '+esc(x[1])+'</button>'}).join("")||'<span class="mut">无匹配</span>';
+ Array.prototype.forEach.call(el.querySelectorAll(".chip"),function(b){b.onclick=function(){var c=b.dataset.c;sel[key][c]=!sel[key][c];b.classList.toggle("on")}})}
+chips($("#hChips"),H,"H","");chips($("#pChips"),P,"P","");
+$("#hSearch").oninput=function(){chips($("#hChips"),H,"H",this.value)};
+$("#pSearch").oninput=function(){chips($("#pChips"),P,"P",this.value)};
+$$("#picGrid .pic").forEach(function(b){b.onclick=function(){var c=b.dataset.pic;sel.pic[c]=!sel.pic[c];b.classList.toggle("on")}});
+function getF(id,k){var e=document.querySelector('[data-f="'+id+'"][data-k="'+k+'"]');return e?e.value.trim():""}
+function setF(id,k,v){var e=document.querySelector('[data-f="'+id+'"][data-k="'+k+'"]');if(e)e.value=v||""}
+function appendF(id,k,v){var cur=getF(id,k);setF(id,k,cur?cur+"\n"+v:v)}
+$("#clsAdd").onclick=function(){var c=CLASSES[+$("#clsSel").value],cat=$("#clsCat").value.trim(),h=$("#clsH").value.trim();
+ appendF("classification","zh",c[0]+(cat?" 类别 "+cat.replace(/^类别\s*/,""):"")+(h?"，"+h:""));
+ appendF("classification","en",c[1]+(cat?" Category "+cat.replace(/^类别\s*/,""):"")+(h?", "+h:""))};
+$("#phraseBtn").onclick=function(){var p=PHRASES[+$("#phraseSel").value];appendF(p[0],"zh",p[2]);appendF(p[0],"en",p[3]);
+ $("#phraseMsg").textContent="已插入「"+p[1]+"」，请按产品危害复核。";};
+$("#jurTpl").onclick=function(){var j=JUR[$("#jur").value];appendF("regulations","zh",j.tplZh);appendF("regulations","en",j.tplEn)};
+
+/* ===== REACH Annex XVII entries 80/81: DMAC / NEP worker DNEL (EU) 2025/1090 ===== */
+var DNEL_SUBS=[
+{key:"DMAC",entry:80,cas:"127-19-5",zh:"N,N-二甲基乙酰胺（DMAC）",en:"N,N-dimethylacetamide (DMAC)",inh:"13",derm:"1.8",
+ names:["dmac","二甲基乙酰胺","dimethylacetamide"]},
+{key:"NEP",entry:81,cas:"2687-91-4",zh:"1-乙基吡咯烷-2-酮（NEP）",en:"1-ethylpyrrolidin-2-one (NEP)",inh:"4.0",derm:"2.4",
+ names:["nep","乙基吡咯烷","ethylpyrrolidin","ethylpyrrolidone","ethyl-2-pyrrolidone"]}];
+var dnelAutoDone={};
+function dnelLine(d,k){return k==="zh"
+ ? d.zh+"，CAS "+d.cas+" — 工人长期 DNEL：吸入 "+d.inh+" mg/m³；经皮 "+d.derm+" mg/kg bw/day。依据法规 (EU) 2025/1090，REACH 附件 XVII 第 "+d.entry+" 项（2026-12-23 起适用，含量 ≥0.3%）；相关化学安全报告（CSR）须载明相同 DNEL，制造/使用须使工人接触低于该 DNEL。"
+ : d.en+", CAS "+d.cas+" — worker long-term DNELs: inhalation "+d.inh+" mg/m³; dermal "+d.derm+" mg/kg bw/day. Commission Regulation (EU) 2025/1090, REACH Annex XVII entry "+d.entry+" (applies from 23 December 2026 at a concentration of 0.3 % or more); the same DNELs must be stated in the relevant chemical safety report (CSR), and manufacture/use must keep worker exposure below these DNELs."}
+/* >=0.3% ?  true / false / null(no number). Ranges judged by upper bound;
+   "<0.3" is below, "<1" cannot prove <0.3 so triggers. */
+function concTriggers03(raw){
+ var t=String(raw==null?"":raw).replace(/[％%]/g,"").replace(/≤/g,"<=").replace(/≥/g,">=")
+  .replace(/[＜]/g,"<").replace(/[＞]/g,">").replace(/[~～—–]/g,"-").replace(/,/g,".").trim();
+ var nums=t.match(/\d+(?:\.\d+)?/g); if(!nums||!nums.length)return null;
+ var hi=+nums[nums.length-1];
+ if(nums.length>=2){ /* range: exclusive upper only if "<hi" and not "<=hi" */
+   var tail=t.slice(t.lastIndexOf(nums[nums.length-1])-3);
+   return (/<\s*\d/.test(tail)&&tail.indexOf("<=")<0)? hi>0.3 : hi>=0.3; }
+ if(/^<\s*[\d.]/.test(t)&&t.indexOf("<=")<0)return hi>0.3;
+ if(/^<=\s*[\d.]/.test(t))return hi>=0.3;
+ if(/^[>]/.test(t))return true; /* no upper bound: cannot show <0.3% */
+ return hi>=0.3}
+function dnelMatch(o){var cas=String(o.cas||"").trim();
+ for(var i=0;i<DNEL_SUBS.length;i++)if(cas&&cas===DNEL_SUBS[i].cas)return DNEL_SUBS[i];
+ if(cas)return null; /* a different CAS wins over a similar name */
+ var name=((o.zh||"")+" "+(o.en||"")).toLowerCase();
+ for(var j=0;j<DNEL_SUBS.length;j++){var d=DNEL_SUBS[j];
+  for(var m=0;m<d.names.length;m++){var w=d.names[m];
+   if(w.length<=4){if(new RegExp("(^|[^a-z])"+w+"([^a-z]|$)").test(name))return d}
+   else if(name.indexOf(w)>=0)return d}}
+ return null}
+/* returns [{d,pct,trigger}] one per substance found; trigger null = pct missing */
+function dnelScan(){var found={};
+ readIngs().forEach(function(o){var d=dnelMatch(o);if(!d)return;
+  var tr=concTriggers03(o.pct),cur=found[d.key];
+  if(!cur||tr===true||(cur.trigger===false&&tr===null))found[d.key]={d:d,pct:o.pct||"",trigger:tr}});
+ var pc=getF("casProduct","s").trim();
+ DNEL_SUBS.forEach(function(d){if(pc===d.cas&&!found[d.key])found[d.key]={d:d,pct:"物质本身",trigger:true}});
+ return Object.keys(found).map(function(k){return found[k]})}
+function dnelComplete(d,k){var t=getF("workerDnel",k).replace(/\s+/g,"");
+ if(t.indexOf(d.cas)<0)return false;
+ var inh=d.inh.replace(".","\\."),alt=d.inh==="4.0"?"(?:4\\.0|4)":inh;
+ return new RegExp(alt+"mg/m").test(t)&&t.indexOf(d.derm+"mg/kg")>=0}
+function dnelMissing(){ /* triggered substances whose DNEL is absent/incomplete in a language the report uses */
+ var ks=lang==="both"?["zh","en"]:[lang];
+ return dnelScan().filter(function(x){return x.trigger===true&&ks.some(function(k){return !dnelComplete(x.d,k)})})}
+function dnelInsert(d){["zh","en"].forEach(function(k){if(!dnelComplete(d,k))appendF("workerDnel",k,dnelLine(d,k))});
+ dnelAutoDone[d.key]=true}
+function syncDnel(){var scan=dnelScan();
+ scan.forEach(function(x){
+  if(x.trigger===true&&!dnelAutoDone[x.d.key])dnelInsert(x.d);
+  if(x.trigger===false)delete dnelAutoDone[x.d.key]});
+ var el=$("#dnelAlert");if(!el)return;
+ if(!scan.length){el.innerHTML="";return}
+ var missing={};dnelMissing().forEach(function(x){missing[x.d.key]=true});
+ el.innerHTML=scan.map(function(x){var d=x.d;
+  if(x.trigger===false)return '<div class="dnelok">'+esc(d.zh)+'（CAS '+d.cas+'）含量 '+esc(x.pct)+'%，低于 0.3%：不触发 REACH 附件 XVII 第 '+d.entry+' 项 DNEL 义务（一般分类、披露与接触控制义务仍适用）。</div>';
+  if(x.trigger===null)return '<div class="note"><b>'+esc(d.zh)+'（CAS '+d.cas+'）未填含量</b>，无法判断是否达到 0.3%（REACH 附件 XVII 第 '+d.entry+' 项）。请填含量。</div>';
+  return '<div class="dnelred"><b>REACH 附件 XVII 第 '+d.entry+' 项已触发：'+esc(d.zh)+'（CAS '+d.cas+'）含量 '+esc(x.pct)+(x.pct==="物质本身"?"":"%")+' ≥0.3%</b><br>工人长期 DNEL：吸入 <b>'+d.inh+' mg/m³</b>，经皮 <b>'+d.derm+' mg/kg bw/day</b>（法规 (EU) 2025/1090，2026-12-23 起适用）。<b>SDS 与化学安全报告（CSR）都要载明相同 DNEL</b>，且制造/使用须使工人接触低于该 DNEL。<br>'
+   +(missing[d.key]?'<b>第 8 部分 DNEL 漏写或不全——报告导出已被拦住。</b> <button type="button" class="btn2" data-dnel-fix="'+d.key+'">重新带入 DNEL</button>'
+                    :'已自动带入第 8 部分「工人 DNEL」（中英文）。CSR 请同步载明，本工具只出 SDS。')
+   +'</div>'}).join("");
+ Array.prototype.forEach.call(el.querySelectorAll("[data-dnel-fix]"),function(b){b.onclick=function(){
+  DNEL_SUBS.forEach(function(d){if(d.key===b.dataset.dnelFix)dnelInsert(d)});syncDnel()}})}
+/* ingredients */
+function casValid(cas){var m=/^(\d{2,7})-(\d{2})-(\d)$/.exec(String(cas).trim());if(!m)return false;
+ var d=(m[1]+m[2]).split("").reverse(),s=0;d.forEach(function(x,i){s+=+x*(i+1)});return s%10===+m[3]}
+function addIng(d){d=d||{};var div=document.createElement("div");div.className="ing";
+ var fields=[["zh","中文名"],["en","English name"],["cas","CAS 号"],["ec","EC 号"],["pct","含量 %（30 或 20-30）"],["cls","该成分 GHS 分类 / H 代码"],["ateOral","ATE 经口 mg/kg"],["ateDermal","ATE 经皮 mg/kg"],["ateInhale","ATE 吸入 mg/L"]];
+ div.innerHTML='<div class="inggrid">'+fields.map(function(f){return '<div><label>'+f[1]+'</label><input data-i="'+f[0]+'" value="'+esc(d[f[0]]||"")+'">'+(f[0]==="cas"?'<div class="casMsg"></div>':"")+'</div>'}).join("")+'</div>'
+ +'<div class="row"><label class="chk"><input type="checkbox" data-i="unknown"'+(d.unknown?" checked":"")+'>未知毒性（无 ATE 数据）</label><button class="btn2 del">删除此行</button></div>';
+ div.querySelector(".del").onclick=function(){div.remove();total();syncDnel()};
+ var cas=div.querySelector('[data-i="cas"]');
+ function vc(){var m=div.querySelector(".casMsg");if(!cas.value.trim()){m.textContent="";return}
+  m.innerHTML=casValid(cas.value)?'<span class="ok">校验位正确</span>':'<span class="err">CAS 校验位/格式错误</span>'}
+ cas.oninput=function(){vc();syncDnel()};vc();
+ ["pct","zh","en"].forEach(function(k){div.querySelector('[data-i="'+k+'"]').oninput=function(){total();syncDnel()}});
+ $("#ings").appendChild(div);total()}
+function readIngs(){return $$("#ings .ing").map(function(div){var o={};
+ Array.prototype.forEach.call(div.querySelectorAll("[data-i]"),function(e){o[e.dataset.i]=e.type==="checkbox"?e.checked:e.value.trim()});return o})
+ .filter(function(o){return o.zh||o.en||o.cas})}
+function pctRange(s){var n=String(s||"").match(/\d+(?:\.\d+)?/g);if(!n)return null;
+ return n.length>1?[+n[0],+n[1]]:[+n[0],+n[0]]}
+function total(){var lo=0,hi=0,any=false;readIngs().forEach(function(o){var r=pctRange(o.pct);if(r){lo+=r[0];hi+=r[1];any=true}});
+ $("#totalMsg").textContent=any?("含量合计："+(lo===hi?lo.toFixed(2)+"%":lo.toFixed(2)+"% – "+hi.toFixed(2)+"%")):"";return[lo,hi,any]}
+$("#addIng").onclick=function(){addIng()};addIng();
+(function(){var c=document.querySelector('[data-f="casProduct"]');if(c)c.oninput=syncDnel;
+ $$('[data-f="workerDnel"]').forEach(function(e){e.oninput=syncDnel})})();
+/* ATEmix */
+var lastATE=null;
+function ateCat(route,v){var t={oral:[5,50,300,2000,5000],dermal:[50,200,1000,2000],inhale:[0.05,0.5,1,5]}[route];
+ for(var i=0;i<t.length;i++)if(v<=t[i])return i+1;return 0}
+$("#ateBtn").onclick=function(){var ings=readIngs(),routes=[["oral","ateOral","经口","Oral","mg/kg"],["dermal","ateDermal","经皮","Dermal","mg/kg"],["inhale","ateInhale","吸入（粉尘/烟雾）","Inhalation (dust/mist)","mg/L"]];
+ lastATE=[];var html="";
+ routes.forEach(function(r){var sum=0,unk=0,used=0;
+  ings.forEach(function(o){var pr=pctRange(o.pct);if(!pr)return;var c=pr[1],a=parseFloat(o[r[1]]);
+   if(o.unknown||!(a>0))unk+=c;else{sum+=c/a;used++}});
+  if(!sum){html+="<p>"+r[2]+"：无可用 ATE 数据，未计算。</p>";return}
+  var num=unk>10?100-unk:100,v=num/sum,cat=ateCat(r[0],v);
+  lastATE.push({zh:r[2],en:r[3],v:v,unit:r[4],cat:cat,unk:unk});
+  html+="<p><b>"+r[2]+" ATEmix = "+(v>=100?v.toFixed(0):v.toFixed(3))+" "+r[4]+"</b>（参与成分 "+used+" 个，未知毒性 "+unk.toFixed(1)+"%"+(unk>10?"，已用修正公式":"")+"）→ 建议"+(cat?"类别 "+cat:"不分类（超出类别阈值）")+"。<span class='mut'>建议值，须人工确认后才写入第 2/11 部分；相关成分取舍与阈值按 GB 30000/CLP 原文复核。</span></p>"});
+ $("#ateOut").innerHTML=html||'<p class="mut">先在成分表填含量与 ATE。</p>'};
+$("#ateInsert").onclick=function(){if(!lastATE||!lastATE.length){$("#ateOut").innerHTML='<p class="err">请先计算。</p>';return}
+ if(!$("#ateConfirm").checked){$("#ateOut").innerHTML+='<p class="err">未勾选「我已人工确认」，不带入。</p>';return}
+ lastATE.forEach(function(a){appendF("acuteTox","zh","混合物 ATEmix（"+a.zh+"）= "+(a.v>=100?a.v.toFixed(0):a.v.toFixed(3))+" "+a.unit+"（加和公式计算，编制者已确认；未知毒性成分 "+a.unk.toFixed(1)+"%）");
+  appendF("acuteTox","en","Mixture ATEmix ("+a.en+") = "+(a.v>=100?a.v.toFixed(0):a.v.toFixed(3))+" "+a.unit+" (additivity formula, confirmed by the author; ingredients of unknown toxicity "+a.unk.toFixed(1)+"%).")});
+ $("#ateOut").innerHTML+='<p class="ok">已带入第 11 部分急性毒性。</p>'};
+/* settings */
+function applyLang(){$$("#langSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.v===lang)});
+ $$(".lz").forEach(function(e){e.style.display=lang==="en"?"none":""});
+ $$(".le").forEach(function(e){e.style.display=lang==="zh"?"none":""})}
+$$("#langSeg button").forEach(function(b){b.onclick=function(){lang=b.dataset.v;applyLang();syncDnel()}});
+function applyJur(){var j=JUR[$("#jur").value];$("#jurInfo").textContent=j.info;
+ $("#jurCheck").innerHTML=j.check.map(function(c){return "<li>"+esc(c)+"</li>"}).join("")}
+$("#jur").onchange=applyJur;applyJur();applyLang();
+$("#ptype").onchange=function(){if(this.value==="article")$("#jurInfo").textContent="成型物品提示：正常使用下不释放危险物质的成型物品通常不强制 SDS；客户要求时可出「产品安全信息表」，第 2 部分写清未分类依据，成分与迁移/释放情况如实表态，不要套危险品话术。"+JUR[$("#jur").value].info;else applyJur()};
+/* paste / JSON */
+function allFields(){var a=[];Object.keys(F).forEach(function(n){F[n].forEach(function(f){a.push(f)})});return a}
+function state(){var fields={};$$("[data-f]").forEach(function(e){if(e.value.trim()){fields[e.dataset.f]=fields[e.dataset.f]||{};fields[e.dataset.f][e.dataset.k]=e.value}});
+ return {tool:"puwei-msds",version:1,lang:lang,jur:$("#jur").value,ptype:$("#ptype").value,hazard:$("#hazard").value,
+ emptyMode:$("#emptyMode").value,signal:$("#signal").value,supplierConfirmed:$("#supplierConfirmed").checked,
+ customH:$("#customH").value,customP:$("#customP").value,fields:fields,ingredients:readIngs(),
+ pictograms:Object.keys(sel.pic).filter(function(k){return sel.pic[k]}),
+ H:Object.keys(sel.H).filter(function(k){return sel.H[k]}),P:Object.keys(sel.P).filter(function(k){return sel.P[k]})}}
+function restore(s){if(!s||typeof s!=="object")throw new Error("bad");
+ lang=s.lang||"zh";["jur","ptype","hazard","emptyMode"].forEach(function(k){if(s[k])$("#"+k).value=s[k]});
+ if(s.signal)$("#signal").value=s.signal;$("#supplierConfirmed").checked=!!s.supplierConfirmed;
+ $("#customH").value=s.customH||"";$("#customP").value=s.customP||"";
+ $$("[data-f]").forEach(function(e){e.value=""});
+ Object.keys(s.fields||{}).forEach(function(id){Object.keys(s.fields[id]).forEach(function(k){setF(id,k,s.fields[id][k])})});
+ $("#ings").innerHTML="";(s.ingredients&&s.ingredients.length?s.ingredients:[{}]).forEach(addIng);
+ sel={pic:{},H:{},P:{}};(s.pictograms||[]).forEach(function(c){sel.pic[c]=true});
+ (s.H||[]).forEach(function(c){sel.H[c]=true});(s.P||[]).forEach(function(c){sel.P[c]=true});
+ $$("#picGrid .pic").forEach(function(b){b.classList.toggle("on",!!sel.pic[b.dataset.pic])});
+ chips($("#hChips"),H,"H","");chips($("#pChips"),P,"P","");applyLang();applyJur();total();
+ dnelAutoDone={};dnelScan().forEach(function(x){if(x.trigger===true&&dnelComplete(x.d,"zh")&&dnelComplete(x.d,"en"))dnelAutoDone[x.d.key]=true});syncDnel()}
+$("#parseBtn").onclick=function(){var txt=$("#pasteBox").value.trim();if(!txt)return;
+ if(txt[0]==="{"){try{restore(JSON.parse(txt));$("#parseMsg").textContent="JSON 已导入。"}catch(e){$("#parseMsg").textContent="JSON 解析失败，请检查。"}return}
+ var aliases={"产品名":"productName","品名":"productName","供应商":"supplierName","生产商":"supplierName","制造商":"supplierName","应急电话":"emergencyTel","紧急电话":"emergencyTel","用途":"use","推荐用途":"use","地址":"supplierAddress","电话":"supplierTel","邮箱":"supplierEmail","闪点":"flash","外观":"appearance","UN号":"unNumber","联合国编号":"unNumber","版本":"version","修订日期":"revisionDate","编号":"sdsNo","分类":"classification","储存":"storage","运输类别":"transportClass","包装类别":"packingGroup"};
+ var filled=0,missed=[];
+ txt.split(/\n+/).forEach(function(line){var m=/^([^:：]{1,40})[:：]\s*(.+)$/.exec(line.trim());if(!m)return;
+  var label=m[1].trim(),val=m[2].trim(),found=null,k=null;
+  allFields().forEach(function(f){if(found)return;
+   if(label===f[1]||f[1].indexOf(label)>=0&&label.length>=3){found=f;k="zh"}
+   else if(label.toLowerCase()===f[2].toLowerCase()||f[2].toLowerCase().indexOf(label.toLowerCase())>=0&&label.length>=4){found=f;k="en"}});
+  if(!found&&aliases[label]){found=allFields().filter(function(f){return f[0]===aliases[label]})[0];k="zh"}
+  if(found){setF(found[0],found[3].indexOf("s")>=0?"s":k,val);filled++}else missed.push(label)});
+ var cass=txt.match(/\b\d{2,7}-\d{2}-\d\b/g)||[],have=readIngs().map(function(o){return o.cas}),added=0;
+ cass.forEach(function(c){if(have.indexOf(c)<0&&c!==getF("casProduct","s")){addIng({cas:c});have.push(c);added++}});
+ syncDnel();$("#parseMsg").textContent="已填充 "+filled+" 个字段"+(added?"，识别 CAS 补成分 "+added+" 行":"")+(missed.length?"；未识别："+missed.join("、"):"")+"。缺项见第 5 步自检。";};
+$("#jsonFile").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){try{restore(JSON.parse(r.result));$("#parseMsg").textContent="JSON 已导入："+f.name}catch(e){$("#parseMsg").textContent="导入失败：不是本工具的 JSON。"}};r.readAsText(f)};
+/* checks */
+function runChecks(){var red=[],yel=[],ings=readIngs(),pics=Object.keys(sel.pic).filter(function(k){return sel.pic[k]}),
+ hs=Object.keys(sel.H).filter(function(k){return sel.H[k]}),ps=Object.keys(sel.P).filter(function(k){return sel.P[k]});
+ function val(id){return getF(id,"s")||getF(id,"zh")||getF(id,"en")}
+ [["productName","产品名称"],["sdsNo","SDS 编号"],["version","版本"],["revisionDate","修订日期"],["use","推荐用途"],
+  ["supplierName","供应商名称"],["supplierAddress","供应商地址"],["emergencyTel","应急电话"],["classification","GHS 分类"]]
+ .forEach(function(x){if(!val(x[0]))red.push("必填缺失："+x[1])});
+ if(!$("#supplierConfirmed").checked)red.push("供应商与应急电话未勾选「本份已重新确认」");
+ if($("#hazard").value==="tbd")red.push("危险性结论尚未判定");
+ if(lang!=="zh"&&!getF("productName","en"))yel.push("英文/双语版缺英文产品名称");
+ if(lang!=="en"&&!getF("productName","zh"))yel.push("中文/双语版缺中文产品名称");
+ if($("#jur").value==="cn"&&lang==="en")yel.push("中国辖区通常须简体中文版，当前只出英文");
+ if($("#jur").value==="eu"&&!val("ufi"))yel.push("欧盟：UFI 为空（确认是否适用/豁免）");
+ if($("#jur").value==="eu"&&!val("issueDate"))yel.push("欧盟：首版日期为空");
+ ings.forEach(function(o,i){if(o.cas&&!casValid(o.cas))red.push("成分 "+(o.zh||o.en||i+1)+" CAS 校验位/格式错误："+o.cas);
+  if(!o.cas)yel.push("成分 "+(o.zh||o.en||i+1)+" 无 CAS 号（保密/无 CAS 请在第 3 部分说明）");
+  if(!o.pct)yel.push("成分 "+(o.zh||o.en||i+1)+" 无含量")});
+ if(!ings.length&&$("#ptype").value!=="article")red.push("成分表为空");
+ var t=total();if(t[2]&&(t[1]<95||t[0]>105))yel.push("含量合计 "+t[0].toFixed(1)+"–"+t[1].toFixed(1)+"%，明显偏离 100%（只列危害成分时请在第 3 部分说明）");
+ var sig=$("#signal").value;
+ if($("#hazard").value==="haz"){if(sig==="none")red.push("已分类为危险但信号词为「无」");
+  if(!pics.length)yel.push("已分类为危险但未选象形图（个别类别确无象形图，请确认）");
+  if(!hs.length&&!$("#customH").value.trim())red.push("已分类为危险但无 H 说明");
+  if(!ps.length&&!$("#customP").value.trim())yel.push("无 P 防范说明")}
+ if($("#hazard").value==="not"&&(hs.length||pics.length||sig!=="none"))red.push("结论为未分类，却选了信号词/象形图/H 说明——矛盾");
+ function need(codes,pic,msg){if(hs.some(function(h){return codes.indexOf(h)>=0})&&pics.indexOf(pic)<0)yel.push(msg)}
+ need(["H224","H225","H226","H228"],"GHS02","有易燃 H 说明但未选 GHS02 火焰");
+ need(["H314","H318"],"GHS05","有 H314/H318 但未选 GHS05 腐蚀");
+ need(["H300","H301","H310","H311","H330","H331"],"GHS06","有急性毒性类别 1–3 的 H 说明但未选 GHS06 骷髅");
+ need(["H340","H350","H360","H370","H372","H304","H334"],"GHS08","有健康危害 H 说明但未选 GHS08");
+ need(["H400","H410","H411"],"GHS09","有水生毒性 H 说明但未选 GHS09 环境");
+ if(pics.indexOf("GHS06")>=0&&pics.indexOf("GHS07")>=0)yel.push("GHS06 与 GHS07 同现：按优先顺序规则复核感叹号是否应省略");
+ if(pics.indexOf("GHS05")>=0&&pics.indexOf("GHS07")>=0)yel.push("GHS05 与 GHS07 同现：复核皮肤/眼刺激的感叹号是否应省略");
+ var flash=parseFloat(getF("flash","s"));
+ if(!isNaN(flash)&&flash<23&&hs.indexOf("H225")<0&&hs.indexOf("H224")<0)yel.push("闪点 "+flash+" °C（<23 °C）但 H 说明无 H224/H225，请复核易燃液体分类与初沸点");
+ if(!isNaN(flash)&&flash>60&&(hs.indexOf("H225")>=0||hs.indexOf("H226")>=0))yel.push("闪点 "+flash+" °C（>60 °C）却有易燃液体 H 说明，请复核");
+ if(val("unNumber")&&(!val("transportClass")||!val("shippingName")))red.push("填了 UN 号但运输名称/类别不全");
+ if(!val("unNumber")&&$("#hazard").value==="haz")yel.push("运输：UN 号为空（非危险货物请在第 14 部分明说，不要留白猜测）");
+ var allTxt=$$("[data-f]").map(function(e){return e.value}).join(" ");
+ if($("#hazard").value==="haz"&&/(无毒无害|完全无害|大多数情况下安全|non-toxic|harmless)/i.test(allTxt))red.push("正文出现与危险分类矛盾的表述（无害/大多数情况下安全等），请删改");
+ if(!val("oel"))yel.push("第 8 部分职业接触限值为空");
+ if(!val("regulations"))yel.push("第 15 部分法规信息为空（可用辖区模板再改）");
+ if(!val("revisionInfo"))yel.push("第 16 部分修订说明为空");
+ if(!val("references"))yel.push("第 16 部分数据来源为空——关键值应可追溯");
+ var dscan=dnelScan(),dmiss={};dnelMissing().forEach(function(x){dmiss[x.d.key]=true});
+ dscan.forEach(function(x){var d=x.d;
+  if(x.trigger===null)yel.push(d.zh+"（CAS "+d.cas+"）未填含量，无法判断是否达到 REACH 附件 XVII 第 "+d.entry+" 项的 0.3%");
+  if(x.trigger===true&&dmiss[d.key])red.push("REACH 附件 XVII 第 "+d.entry+" 项："+d.zh+"（CAS "+d.cas+"）含量 "+x.pct+(x.pct==="物质本身"?"":"%")+" ≥0.3%，但第 8 部分工人 DNEL 漏写或不全（须吸入 "+d.inh+" mg/m³、经皮 "+d.derm+" mg/kg bw/day，报告所用语言都要有）——报告导出已被拦住；SDS 与化学安全报告（CSR）都要载明")});
+ return {red:red,yel:yel,dnel:dscan}}
+$("#checkBtn").onclick=function(){syncDnel();var c=runChecks(),dmiss={};
+ dnelMissing().forEach(function(x){dmiss[x.d.key]=true});
+ var dhtml=(c.dnel||[]).filter(function(x){return x.trigger===true}).map(function(x){var d=x.d;
+  return '<div class="dnelred"><b>限制物质（标红）：REACH 附件 XVII 第 '+d.entry+' 项 '+esc(d.zh)+'（CAS '+d.cas+'）'+esc(x.pct)+(x.pct==="物质本身"?"":"%")+' ≥0.3%</b><br>工人长期 DNEL 吸入 '+d.inh+' mg/m³、经皮 '+d.derm+' mg/kg bw/day（法规 (EU) 2025/1090，2026-12-23 起适用）。<b>SDS 与化学安全报告（CSR）都要载明相同 DNEL</b>，制造/使用须使工人接触低于该 DNEL。'
+  +(dmiss[d.key]?'<br><b>第 8 部分 DNEL 漏写/不全，见下方红项，报告导出已被拦住。</b>':'<br>第 8 部分已载明该 DNEL；CSR 请另行同步（本工具只出 SDS，此项不计入草稿红项）。')+'</div>'}).join("");
+ $("#checkOut").innerHTML=dhtml+(!c.red.length&&!c.yel.length?'<p class="ok">自检未发现问题。仍须具备能力人员复核分类与数据后发布。</p>':"")
+ +(c.red.length?'<p class="r"><b>红项 '+c.red.length+'（未清零导出将标草稿）</b></p><ul class="check">'+c.red.map(function(x){return '<li class="r">'+esc(x)+"</li>"}).join("")+"</ul>":"")
+ +(c.yel.length?'<p class="y"><b>黄项 '+c.yel.length+'（人工确认）</b></p><ul class="check">'+c.yel.map(function(x){return '<li class="y">'+esc(x)+"</li>"}).join("")+"</ul>":"")};
+/* report */
+function L(zh,en){return lang==="zh"?zh:lang==="en"?en:zh+" / "+en}
+function emptyTxt(){return $("#emptyMode").value==="na"?L("不适用","Not applicable"):L("无数据","No data available")}
+function fVal(f){if(f[3].indexOf("s")>=0)return esc(getF(f[0],"s"))||emptyTxt();
+ var z=getF(f[0],"zh"),e=getF(f[0],"en");
+ if(lang==="zh")return z?esc(z).replace(/\n/g,"<br>"):emptyTxt();
+ if(lang==="en")return e?esc(e).replace(/\n/g,"<br>"):emptyTxt();
+ if(!z&&!e)return emptyTxt();
+ return (z?esc(z).replace(/\n/g,"<br>"):"无数据")+"<br><span style='color:#444'>"+(e?esc(e).replace(/\n/g,"<br>"):"No data available")+"</span>"}
+function reportHTML(){var c=runChecks(),draft=$("#draft").value==="draft"||($("#draft").value==="auto"&&c.red.length>0);
+ var j=JUR[$("#jur").value],pics=Object.keys(sel.pic).filter(function(k){return sel.pic[k]});
+ var sig={danger:L("危险","Danger"),warning:L("警告","Warning"),none:L("无","None")}[$("#signal").value];
+ function stmts(lib,key,custom){var rows=lib.filter(function(x){return sel[key][x[0]]}).map(function(x){
+   return "<b>"+x[0]+"</b> "+(lang==="zh"?esc(x[1]):lang==="en"?esc(x[2]):esc(x[1])+"<br><span style='color:#444'>"+esc(x[2])+"</span>")});
+  custom.split(/\n+/).forEach(function(s){if(s.trim())rows.push(esc(s.trim()))});
+  return rows.length?rows.join("<br>"):L("无","None")}
+ var h=(draft?'<div class="wm">草稿 DRAFT</div>':"")
+ +'<div class="hd"><span><b>'+esc(getF("productName","zh")||getF("productName","en")||"—")+'</b></span><span>SDS: '+esc(getF("sdsNo","s")||"—")+" · "+L("版本","Version")+" "+esc(getF("version","s")||"—")+" · "+L("修订日期","Revision date")+" "+esc(getF("revisionDate","s")||"—")+"</span></div>"
+ +"<h2>"+L("化学品安全技术说明书","Safety Data Sheet")+"</h2>"
+ +'<p style="text-align:center;color:#444;font-size:12.5px">'+(lang==="en"?esc(j.basisEn):lang==="zh"?esc(j.basisZh):esc(j.basisZh)+"<br>"+esc(j.basisEn))+"</p>";
+ SEC.forEach(function(s,i){var n=i+1;
+  h+='<div class="sec">'+(lang==="en"?"SECTION "+n+": "+esc(s[1]):lang==="zh"?"第 "+n+" 部分 "+esc(s[0]):"第 "+n+" 部分 "+esc(s[0])+" / SECTION "+n+": "+esc(s[1]))+"</div>";
+  if(n===3){var ings=readIngs();
+   h+="<table><tr><th>"+L("成分名称","Ingredient")+"</th><th>CAS</th><th>EC</th><th>"+L("含量 %","Concentration %")+"</th><th>"+L("GHS 分类","GHS classification")+"</th></tr>"
+   +(ings.length?ings.map(function(o){var name=lang==="zh"?(o.zh||o.en):lang==="en"?(o.en||o.zh):[o.zh,o.en].filter(Boolean).join(" / ");
+     return "<tr><td>"+esc(name)+"</td><td>"+esc(o.cas||"—")+"</td><td>"+esc(o.ec||"—")+"</td><td>"+esc(o.pct||"—")+"</td><td>"+esc(o.cls||"—")+"</td></tr>"}).join("")
+     :'<tr><td colspan="5">'+emptyTxt()+"</td></tr>")+"</table>"}
+  h+='<table class="kv">';
+  F[n].forEach(function(f){if(f[0]==="workerDnel"&&!getF("workerDnel","zh")&&!getF("workerDnel","en"))return;
+   h+="<tr><th>"+esc(L(f[1],f[2]))+"</th><td>"+fVal(f)+"</td></tr>";
+   if(n===2&&f[0]==="classification"){
+    h+="<tr><th>"+L("象形图","Pictograms")+"</th><td>"+(pics.length?pics.map(function(p){return '<span style="display:inline-block;text-align:center;margin-right:10px">'+picSVG(p,72)+'<br><small>'+p+"</small></span>"}).join(""):L("无","None"))+"</td></tr>"
+    +"<tr><th>"+L("信号词","Signal word")+"</th><td><b>"+sig+"</b></td></tr>"
+    +"<tr><th>"+L("危险说明","Hazard statements")+"</th><td>"+stmts(H,"H",$("#customH").value)+"</td></tr>"
+    +"<tr><th>"+L("防范说明","Precautionary statements")+"</th><td>"+stmts(P,"P",$("#customP").value)+"</td></tr>"}});
+  h+="</table>"});
+ h+='<p style="color:#555;font-size:12px;margin-top:16px">'+L("本说明书所载信息基于编制时可得数据，供安全操作、储存、运输与处置参考，不构成对产品性质的保证；使用者须结合实际用途自行评估。分类与数据须经具备能力人员按现行有效法规复核。",
+  "The information in this safety data sheet is based on data available at the time of preparation and is provided for safe handling, storage, transport and disposal. It is not a warranty of product properties; users must assess suitability for their own use. Classification and data must be reviewed by a competent person against current regulations.")+"</p>";
+ return h}
+$("#previewBtn").onclick=function(){syncDnel();$("#report").innerHTML=reportHTML();$("#checkBtn").click();
+ $("#report").scrollIntoView({behavior:"smooth"})};
+function download(name,content,type){var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+function fullDoc(){return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>SDS '+esc(getF("sdsNo","s"))+'</title><style>'
+ +'body{font:13.5px/1.6 "Microsoft YaHei","PingFang SC",Arial,sans-serif;color:#111;max-width:800px;margin:24px auto;padding:0 18px;position:relative}'
+ +'h2{text-align:center}.sec{background:#0e5c44;color:#fff;padding:6px 10px;font-weight:700;margin:18px 0 0}table{border-collapse:collapse;width:100%}'
+ +'th,td{border:1px solid #999;padding:6px 8px;text-align:left;vertical-align:top;font-size:13px}table.kv th{width:30%;background:#eef4f1}'
+ +'.hd{display:flex;justify-content:space-between;border-bottom:2px solid #0e5c44;padding-bottom:8px;font-size:12.5px}'
+ +'.wm{position:absolute;top:120px;left:0;right:0;text-align:center;font-size:64px;font-weight:800;color:rgba(217,45,32,.1);transform:rotate(-18deg)}'
+ +'@page{size:A4;margin:16mm}</style></head><body>'+reportHTML()+"</body></html>"}
+$$("[data-exp]").forEach(function(b){b.onclick=function(){var k=b.dataset.exp,
+ base="SDS_"+(getF("sdsNo","s")||getF("productName","zh")||getF("productName","en")||"draft").replace(/[\\/:*?"<>|\s]+/g,"_");
+ syncDnel();var dmiss=dnelMissing();
+ if(dmiss.length&&k!=="json"){$("#checkBtn").click();
+  $("#expMsg").innerHTML='<span class="err">导出已拦住：'+esc(dmiss.map(function(x){return x.d.key+"（第 "+x.d.entry+" 项，≥0.3%）"}).join("、"))+' 第 8 部分工人 DNEL 漏写或不全。补回 DNEL（第 3 部分红框里可「重新带入」）后再导出；JSON 草稿仍可导出以免丢稿。</span>';
+  $("#checkOut").scrollIntoView({behavior:"smooth"});return}
+ $("#report").innerHTML=reportHTML();
+ if(k==="doc")download(base+".doc",fullDoc(),"application/msword");
+ if(k==="html")download(base+".html",fullDoc(),"text/html");
+ if(k==="json")download(base+".json",JSON.stringify(state(),null,2),"application/json");
+ if(k==="copy"){var t=$("#report").innerText;
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$("#expMsg").textContent="全文已复制。"},function(){$("#expMsg").textContent="复制被浏览器拦截，请改用下载 HTML。"});
+  else $("#expMsg").textContent="此环境不支持剪贴板，请下载 HTML。";return}
+ $("#expMsg").textContent="已生成 "+base+(k==="doc"?".doc":k==="html"?".html":".json")+"（自检有红项时报告带草稿水印）。"}});
+/* sample / clear */
+$("#sampleBtn").onclick=function(){restore({lang:"both",jur:"cn",ptype:"mixture",hazard:"not",signal:"none",supplierConfirmed:false,
+ fields:{productName:{zh:"示例水基清洗剂（虚构示例，勿发布）",en:"Example Water-based Cleaner (fictitious sample — do not issue)"},
+ sdsNo:{s:"SAMPLE-001"},version:{s:"1.0"},issueDate:{s:"2026-12-19"},revisionDate:{s:"2026-12-19"},
+ use:{zh:"示例：金属表面清洗",en:"Example: metal surface cleaning"},
+ supplierName:{zh:"示例科技有限公司（虚构）",en:"Example Technology Co., Ltd. (fictitious)"},
+ supplierAddress:{zh:"示例市示例路 1 号",en:"1 Example Road, Example City"},emergencyTel:{s:"+86-000-0000-0000（示例）"},
+ classification:{zh:"按 GB 30000 系列评估，未分类为危险（示例结论，实际须按配方判定）",en:"Not classified as hazardous per the GB 30000 series (sample conclusion; assess the actual formulation)."},
+ appearance:{zh:"无色透明液体",en:"Colourless clear liquid"},ph:{s:"7.0（原液，25 °C，示例）"},flash:{s:"不适用（水基，示例）"},
+ regulations:{zh:JUR.cn.tplZh,en:JUR.cn.tplEn},
+ revisionInfo:{zh:"首版（示例）",en:"First issue (sample)"},references:{zh:"示例数据，无真实来源——正式版须填检测报告/供应商 SDS",en:"Sample data only; cite test reports / supplier SDS in a real issue."}},
+ ingredients:[{zh:"水",en:"Water",cas:"7732-18-5",ec:"231-791-2",pct:"95-100",cls:"未分类"}],pictograms:[],H:[],P:["P102","P501"]});
+ $("#parseMsg").textContent="已填入虚构示例：看版式与自检用，正式编制请先清空。";$("#report").innerHTML=reportHTML()};
+$("#clearBtn").onclick=function(){$("#clearConfirm").innerHTML='<button class="btn" id="clearYes">确认清空（不可恢复）</button>';
+ $("#clearYes").onclick=function(){restore({lang:lang,jur:$("#jur").value,fields:{},ingredients:[{}]});
+  $("#clearConfirm").innerHTML="";$("#report").innerHTML='<p style="color:#666">已清空。</p>';$("#checkOut").innerHTML='<p class="mut">尚未运行。</p>'}};
+</script></body></html>
